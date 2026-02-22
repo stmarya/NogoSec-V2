@@ -1,0 +1,46 @@
+# Caddyfile compatible dengan docker-compose.prod.yml
+# External traffic handling for CTIAPP
+
+:80 {
+    # Block asset manifest exposure (frontend build reconnaissance)
+    @assetManifest path /asset-manifest.json
+    handle @assetManifest {
+        respond "Not Found" 404
+    }
+
+    # Block source map exposure (internal source/recon hardening)
+    @sourceMaps path_regexp sourceMaps \.map$
+    handle @sourceMaps {
+        respond "Not Found" 404
+    }
+
+    # API routes to backend container
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+    
+    # Auth routes to backend
+    handle /auth/* {
+        reverse_proxy backend:8000
+    }
+    
+    # Health check
+    handle /health {
+        reverse_proxy backend:8000
+    }
+    
+    # Static files from backend
+    handle /static/* {
+        reverse_proxy backend:8000
+    }
+    
+    # Public files from backend
+    handle /public/* {
+        reverse_proxy backend:8000
+    }
+    
+    # All other routes to frontend (SPA)
+    handle /* {
+        reverse_proxy frontend:80
+    }
+}

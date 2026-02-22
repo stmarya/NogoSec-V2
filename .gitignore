@@ -1,0 +1,110 @@
+# Database dumps / backups (keep migration/seed .sql tracked)
+cti_db_backup.sql
+dump-*.sql
+*_dump*.sql
+*_backup*.sql
+*.pgdump
+*.pg_dump
+pre_restore_cti_db_manual.sql
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtualenv & env files
+backend/venv/
+backend/.venv/
+.venv/
+.venv_old/
+
+# Environment files (keep *.example committed)
+.env*
+!.env.example
+backend/.env*
+!backend/.env.example
+cti-frontend/.env*
+!cti-frontend/.env.example
+cti-gemini-flash-api/.env*
+!cti-gemini-flash-api/.env.example
+
+# Legacy explicit ignore
+.env                # kalau ada .env di root
+venv/
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+htmlcov/
+.coverage
+
+# Node modules & build output
+**/node_modules/
+cti-frontend/build/
+cti-gemini-flash-api/node_modules/
+
+# VSCode settings
+.vscode/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Backups & Large Files
+backup/
+backups/
+.jdk/
+backend/certs/
+
+# Archives and Cleanup
+_project_archive/
+cti-gemini-flash-api/
+
+# SonarQube analysis files
+*.pb
+.sonar/
+.sonarlint/
+
+# Debug & verification output files
+*.log
+*.tmp
+*_output.txt
+*_debug.txt
+debug_*.txt
+verify_*_output*.txt
+*_dump.txt
+startup_*.txt
+routes_list*.txt
+test_results.txt
+inventory_test_output.json
+test_inventory_output.json
+
+# Common local artifacts
+.agent/
+backend/__pycache__/
+backend/.pytest_cache/
+**/__pycache__/
+**/*.pyc
+
+# Common test/verification artifacts in this repo
+verification_log*.txt
+nvd_log*.txt
+cve_test_results*.txt
+
+# Temporary analysis & diagnostic files
+cookie.txt
+recent.json
+depcheck_report.txt
+
+# Repo-local artifacts (outputs / exports)
+active_counts*.tsv
+backup_counts*.tsv
+db_compare_full.tsv
+cve_test_results.txt
+active_counts_tables.txt
+backend/log.txt
+backend/cpe_search_results.txt
+
+# Local env overrides (keep .env.example tracked if you add one)

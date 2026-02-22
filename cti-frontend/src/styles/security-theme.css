@@ -1,0 +1,74 @@
+/* =============================================
+   src/styles/security-theme.css (FINAL)
+   Design tokens for security + charts (light/dark)
+   Requires Tailwind set up in the project.
+   ============================================= */
+:root {
+  /* Base neutrals */
+  --bg: 0 0% 100%;
+  --fg: 222.2 84% 4.9%;
+  --muted: 210 40% 96%;
+  --muted-fg: 215.4 16.3% 46.9%;
+
+  /* Chart palette */
+  --chart-1: 210 90% 56%; /* Blue */
+  --chart-2: 160 84% 39%; /* Green */
+  --chart-3: 34 100% 50%; /* Orange */
+  --chart-4: 280 70% 55%; /* Purple */
+  --chart-5: 0 84% 60%; /* Red */
+
+  /* Security severity */
+  --security-critical: 0 76% 50%;
+  --security-high: 8 80% 55%;
+  --security-medium: 35 92% 55%;
+  --security-low: 210 90% 56%;
+  --security-info: 220 13% 60%;
+}
+
+.dark {
+  --bg: 222.2 84% 4.9%;
+  --fg: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-fg: 215 20.2% 65.1%;
+
+  --chart-1: 210 80% 62%;
+  --chart-2: 160 70% 45%;
+  --chart-3: 34 100% 60%;
+  --chart-4: 280 70% 62%;
+  --chart-5: 0 80% 64%;
+}
+
+/***** helpers *****/
+.token-pill {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+}
+.sev-critical {
+  background: hsl(var(--security-critical) / 0.15);
+  color: hsl(var(--security-critical));
+}
+.sev-high {
+  background: hsl(var(--security-high) / 0.15);
+  color: hsl(var(--security-high));
+}
+.sev-medium {
+  background: hsl(var(--security-medium) / 0.15);
+  color: hsl(var(--security-medium));
+}
+.sev-low {
+  background: hsl(var(--security-low) / 0.15);
+  color: hsl(var(--security-low));
+}
+.sev-info {
+  background: hsl(var(--security-info) / 0.15);
+  color: hsl(var(--security-info));
+}
+
+.card {
+  @apply rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 bg-white dark:bg-neutral-900;
+}
+.card-header {
+  @apply px-4 py-3 border-b border-gray-100 dark:border-neutral-800 text-sm font-semibold;
+}
+.card-body {
+  @apply p-4;
+}

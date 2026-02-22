@@ -1,0 +1,36 @@
+# Core Framework
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+alembic
+asyncpg
+pydantic
+pydantic-settings
+python-dotenv
+
+# Auth & Security
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+pyotp
+qrcode
+
+# HTTP Clients & Scraping
+httpx
+requests
+aiohttp
+beautifulsoup4
+lxml
+
+# Utilities
+python-dateutil
+pyyaml
+colorama
+openpyxl  # Excel reports
+pillow    # Image processing (thumbnails)
+slowapi   # Rate limiting
+prometheus_fastapi_instrumentator # Metrics
+apscheduler # Scheduled tasks
+watchdog  # Dev reload support
+email-validator
+

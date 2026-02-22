@@ -1,0 +1,12 @@
+# Ignore node_modules and build artifacts
+node_modules/
+build/
+.git/
+.DS_Store
+*.log
+.env*
+*.md
+src/__tests__/
+coverage/
+*.test.js
+*.spec.js

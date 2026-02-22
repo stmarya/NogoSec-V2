@@ -1,0 +1,173 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ctiapp-backend:latest
+    container_name: ctiapp-backend
+    restart: unless-stopped
+
+    environment:
+      - ENV=production
+      - DEBUG=false
+      - RELOAD=false
+
+      - SECRET_KEY=${SECRET_KEY}
+      - JWT_ALGORITHM=HS256
+      - JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+
+      - CORS_ORIGINS=${CORS_ORIGINS}
+
+      - ENABLE_API_DOCS=false
+      - DEBUG_ROUTES=false
+
+      - WORKER_ENABLE_OUTBOX=${API_WORKER_ENABLE_OUTBOX:-false}
+      - WORKER_ENABLE_RANSOMWARE_SYNC=${API_WORKER_ENABLE_RANSOMWARE_SYNC:-false}
+      - WORKER_ENABLE_CVE_ENRICHMENT=${API_WORKER_ENABLE_CVE_ENRICHMENT:-false}
+      - WORKER_ENABLE_OSINT_SCRAPER=${API_WORKER_ENABLE_OSINT_SCRAPER:-false}
+      - WORKER_EMBEDDED_IN_API=${WORKER_EMBEDDED_IN_API:-false}
+
+      - TOTP_ISSUER=${TOTP_ISSUER:-CTI App}
+
+      - REFRESH_COOKIE_SECURE=false
+      - REFRESH_COOKIE_SAMESITE=lax
+      - FERNET_KEY=${FERNET_KEY}
+      - TOTP_DIGITS=6
+      - TOTP_INTERVAL=30
+
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY}
+
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+
+      - TZ=Asia/Jakarta
+
+    volumes:
+      - backend-static:/app/static
+      - backend-thumbnails:/app/static/thumbnails
+
+    networks:
+      - ctiapp-network
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    depends_on:
+      - redis
+
+    # ✅ Robust healthcheck (no wget/curl dependency)
+    healthcheck:
+      test: [
+          "CMD-SHELL",
+          "python -c \"import urllib.request,sys; url='http://127.0.0.1:8000/health'; \
+          \n\
+          try:\n\
+          r=urllib.request.urlopen(url,timeout=5); sys.exit(0 if 200<=r.status<400 else 1)\n\
+          except Exception:\n\
+          sys.exit(1)\n\
+          \"",
+        ]
+      interval: 20s
+      timeout: 6s
+      retries: 6
+      start_period: 60s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: worker.Dockerfile
+    image: ctiapp-worker:latest
+    container_name: ctiapp-worker
+    restart: unless-stopped
+
+    environment:
+      - ENV=production
+      - DEBUG=false
+
+      - SECRET_KEY=${SECRET_KEY}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+
+      - WORKER_ENABLE_OUTBOX=${WORKER_ENABLE_OUTBOX:-true}
+      - WORKER_ENABLE_RANSOMWARE_SYNC=${WORKER_ENABLE_RANSOMWARE_SYNC:-true}
+      - WORKER_ENABLE_CVE_ENRICHMENT=${WORKER_ENABLE_CVE_ENRICHMENT:-true}
+      - WORKER_ENABLE_OSINT_SCRAPER=${WORKER_ENABLE_OSINT_SCRAPER:-true}
+
+      - OUTBOX_POLL_SECONDS=${OUTBOX_POLL_SECONDS:-2.0}
+      - OSINT_SCRAPER_EVERY_MINUTES=${OSINT_SCRAPER_EVERY_MINUTES:-60}
+
+      - FERNET_KEY=${FERNET_KEY}
+
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+
+      - NVD_API_KEY=${NVD_API_KEY:-}
+      - TZ=Asia/Jakarta
+
+    volumes:
+      - backend-static:/app/static
+      - backend-thumbnails:/app/static/thumbnails
+
+    networks:
+      - ctiapp-network
+
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    container_name: ctiapp-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - ctiapp-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ctiapp-network:
+    driver: bridge
+    name: ctiapp-network
+
+volumes:
+  backend-static:
+    name: ctiapp-backend-static
+    driver: local
+
+  backend-thumbnails:
+    name: ctiapp-backend-thumbnails
+    driver: local
+
+  redis_data:
+    name: ctiapp-redis-data
+    driver: local

@@ -1,0 +1,5 @@
+--- ASSETS COLUMNS ---
+['id', 'name', 'owner_id', 'created_at', 'version', 'client', 'category', 'vendor', 'description', 'product', 'os', 'environment', 'internet_facing', 'owner', 'criticality', 'agent_status', 'patch_status', 'eol_date', 'status', 'tenant_id', 'updated_at', 'risk_score', 'is_outdated', 'is_eol', 'is_eos']
+
+--- CVE_DATA COLUMNS ---
+['id', 'published_date', 'last_modified', 'description', 'severity', 'cvss_score', 'source', 'cvss_version', 'cvss_vector', 'exploitability_score', 'impact_score', 'cwe_ids', 'cpe_matches', 'references', 'has_poc', 'known_exploited', 'status']

@@ -1,0 +1,70 @@
+services:
+  worker:
+    build:
+      context: ./backend
+      dockerfile: worker.Dockerfile
+    image: ctiapp-worker:dev
+    container_name: ctiapp-worker-dev
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://ctI_user:secret@postgresql:5432/cti_db
+      - DATABASE_URL_SYNC=postgresql://ctI_user:secret@postgresql:5432/cti_db
+      - WORKER_ENABLE_OUTBOX=true
+      - WORKER_ENABLE_RANSOMWARE_SYNC=true
+      - WORKER_ENABLE_CVE_ENRICHMENT=true
+      - WORKER_ENABLE_OSINT_SCRAPER=false
+      - OUTBOX_POLL_SECONDS=2.0
+      - OSINT_SCRAPER_EVERY_MINUTES=60
+    volumes:
+      - ./backend:/app
+    networks:
+      - ctiapp-network
+    depends_on:
+      - postgresql
+
+  # PostgreSQL Database
+  postgresql:
+    image: postgres:15-alpine
+    container_name: postgresql-1
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=ctI_user
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=cti_db
+      - PGDATA=/var/lib/postgresql/data
+    volumes:
+      - postgresql1_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - ctiapp-network
+
+  # Elasticsearch for CTI/NVD Data
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.0
+    container_name: elasticsearch-1
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - xpack.security.enabled=false
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - elasticsearch1_data:/usr/share/elasticsearch/data
+    ports:
+      - "9201:9200"
+    networks:
+      - ctiapp-network
+
+volumes:
+  postgresql1_data:
+  elasticsearch1_data:
+
+networks:
+  ctiapp-network:
+    driver: bridge
